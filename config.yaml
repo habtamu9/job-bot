@@ -1,0 +1,200 @@
+# ---------------------------------------------------------------
+# Job Discord Bot — tuned for entry-level tech students in Las Vegas
+# ---------------------------------------------------------------
+
+discord:
+  # Set these as env vars instead of here (keeps secrets out of git):
+  #   DISCORD_WEBHOOK_URL  -> public channel (approved jobs)
+  #   REVIEW_WEBHOOK_URL   -> private reviewer channel (optional if using approve_bot.py)
+  bot_name: "Gangster Bot"
+  embed_color: "57F287"
+  mention: ""                # e.g. "<@&ROLE_ID>" to ping a role on new posts
+  max_per_source: 30
+
+filters:
+  # Must look entry-level / student-friendly: at least ONE of these in the TITLE
+  title_must_contain:
+    - intern
+    - internship
+    - co-op
+    - entry level
+    - entry-level
+    - junior
+    - new grad
+    - new graduate
+    - apprentice
+    - help desk
+    - it support
+    - desktop support specialist
+    - it support specialist
+    - desktop technician
+    - it technician
+    - service desk
+    - it specialist
+    - service desk
+    - network engineer
+    - gs-5
+    - gs-07
+    - gs-7
+    - pathways
+    - "level i"
+    - " i "          # e.g. "Software Engineer I"
+    - " 1"           # e.g. "Analyst 1"
+    - trainee
+
+  # And be a tech role: at least ONE of these anywhere in the listing
+  include_keywords:
+    - software
+    - developer
+    - engineer
+    - programmer
+    - it support
+    - help desk
+    - it technician
+    - cloud
+    - security
+    - compliance
+    - identity
+    - iam
+    - data
+    - analyst
+    - cybersecurity
+    - security
+    - network
+    - networking
+    - cloud
+    - devops
+    - qa
+    - web
+    - ux
+    - computer science
+    - information technology
+    - support specialist
+    - desktop technician
+    - service desk
+  # Drop anything with these
+  exclude_keywords:
+    - senior
+    - sr.
+    - staff
+    - principal
+    - lead
+    - manager
+    - director
+    - architect
+    - phd
+    - clearance
+    - unpaid
+    - commission only
+
+  # Reject if description asks for more than this many years of experience
+  max_years_experience: 2
+
+  # Location must contain one of these (Vegas metro + remote).
+  # Delete the "remote" lines for Las Vegas-only results.
+  locations:
+    - las vegas
+    - henderson
+    - north las vegas
+    - summerlin
+    - remote in usa
+    - remote in us
+    - remote - nationwide
+    - remote in the us
+    - remote (us)
+    - remote, us
+    - usa remote
+    # - nevada          # uncomment to include Reno etc.
+    # - remote          # broader: catches "Remote" with no country stated
+
+  # Drop the job if its location contains any of these
+  exclude_locations:
+    - canada
+    - uk
+    - united kingdom
+    - europe
+    - india
+
+sources:
+  # ---- Location-based search (best for local roles) ---------------
+  # Free API key: https://developer.adzuna.com  (set ADZUNA_APP_ID / ADZUNA_APP_KEY)
+  - type: adzuna
+    name: Adzuna — Vegas internships
+    what_or: intern internship co-op
+    results: 50
+    where: Las Vegas, NV
+    distance_km: 40
+    max_days_old: 7
+  - type: adzuna
+    name: Adzuna — Vegas entry level tech
+    what_or: junior "entry level" "help desk" "it support" technician analyst developer
+    results: 50
+    where: Las Vegas, NV
+    distance_km: 40
+    max_days_old: 7
+
+  # ---- Curated tech internship list (national, incl. remote) ------
+  # The repo name changes each cycle (Summer2026-Internships, Summer2027-Internships...).
+  # Check https://github.com/SimplifyJobs for the current one and update this URL.
+  - type: simplify_internships
+    name: Simplify internships
+    url: https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json
+
+  # ---- Federal jobs (official API; free key at developer.usajobs.gov) ----
+  # Set USAJOBS_API_KEY and USAJOBS_EMAIL in .env
+  - type: usajobs
+    name: USAJobs — Vegas students/grads
+    location: Las Vegas, Nevada
+    radius_miles: 40
+    days: 14
+    hiring_paths: student;graduates
+  - type: usajobs
+    name: USAJobs — Vegas IT
+    keyword: information technology
+    location: Las Vegas, Nevada
+    radius_miles: 40
+    days: 7
+
+  # ---- Company career sites on Workday -----------------------------
+  # host = the part before /en-US/ in the careers URL; site = the part after it
+  # e.g. https://parsons.wd5.myworkdayjobs.com/en-US/search  -> host: parsons.wd5.myworkdayjobs.com, site: search
+  - type: workday
+    name: Parsons
+    host: parsons.wd5.myworkdayjobs.com
+    site: search
+    company: Parsons
+    search: intern
+  # - type: workday
+  #   name: Some Vegas employer
+  #   host: company.wd1.myworkdayjobs.com
+  #   site: Careers
+  #   company: Company Name
+  #   search: "las vegas"
+
+  # ---- Remote entry-level via Remotive ----------------------------
+  - type: remotive
+    name: Remotive
+    search: junior
+
+  # ---- Local employers with public ATS boards ---------------------
+  # Find the slug in each company's careers URL:
+  #   boards.greenhouse.io/<board>   or   jobs.lever.co/<company>
+  # Examples to try (verify the slug on their careers page first):
+  # - type: greenhouse
+  #   name: Zappos
+  #   board: zappos
+  #   company: Zappos
+  # - type: lever
+  #   name: Some Vegas company
+  #   company: slug
+  #   display_name: Some Vegas Company
+
+  # ---- Scrape a careers page that has no API ----------------------
+  # - type: scrape
+  #   name: UNLV student jobs
+  #   url: https://example.edu/careers
+  #   company: UNLV
+  #   item: ".job"
+  #   title: ".title"
+  #   link: "a"
+  #   location: ".location"

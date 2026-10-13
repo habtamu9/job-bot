@@ -1,0 +1,10 @@
+[Unit]
+Description=Job bot - fetch listings
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=%i
+WorkingDirectory=/home/%i/job-discord-bot
+EnvironmentFile=/home/%i/job-discord-bot/.env
+ExecStart=/home/%i/job-discord-bot/.venv/bin/python job_bot.py fetch

@@ -1,0 +1,16 @@
+[Unit]
+Description=Job bot - Discord approval buttons
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/home/%i/job-discord-bot
+EnvironmentFile=/home/%i/job-discord-bot/.env
+ExecStart=/home/%i/job-discord-bot/.venv/bin/python approve_bot.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
